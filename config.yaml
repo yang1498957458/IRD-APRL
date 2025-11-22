@@ -1,0 +1,96 @@
+# env
+env: hopper_hop
+frame_stack: 3
+action_repeat: 2
+# train
+num_train_steps: 1000000 # 1M total true env steps (2 * 500000)
+num_expl_steps: 250000 # 500k task-agnostic steps (2 * 250000)
+num_random_steps: 1000
+replay_buffer_capacity: 100000
+seed: 1
+# eval
+eval_frequency: 50000
+num_eval_episodes: 10
+# misc
+log_frequency_step: 10000
+log_save_tb: true
+save_video: false
+save_model: true
+save_buffer: false
+save_pixels: false
+save_frequency: 10000
+device: cuda:0
+
+load_pretrained: false
+pretrained_step: 250000
+pretrained_dir: none
+
+
+agent:
+  _target_: proto.ProtoAgent
+  obs_shape: [3, 32, 32] # to be specified later
+  action_shape: [3] # to be specified later
+  action_range: [-1, 1] # to be specified later
+  device: ${device}
+  encoder_cfg: ${encoder}
+  critic_cfg: ${critic}
+  actor_cfg: ${actor}
+  proto_cfg: ${proto}
+  discount: 0.99
+  init_temperature: 0.1
+  lr: 1e-4
+  actor_update_frequency: 2
+  critic_target_tau: 0.01
+  critic_target_update_frequency: 2
+  encoder_target_tau: 0.05
+  encoder_update_frequency: 2
+  batch_size: 512
+  task_agnostic: true
+  intr_coef: 0.2
+  num_seed_steps: 1000
+    
+critic:
+  _target_: proto.Critic
+  repr_dim: 39200
+  feature_dim: 50
+  action_shape: ${agent.action_shape}
+  hidden_dim: 1024
+  hidden_depth: 2
+    
+actor:
+  _target_: proto.Actor
+  repr_dim: 39200 #32*35*35
+  feature_dim: 50
+  action_shape: ${agent.action_shape}
+  hidden_depth: 2
+  hidden_dim: 1024
+  log_std_bounds: [-10, 2]
+    
+encoder:
+  _target_: proto.Encoder
+  obs_shape: ${agent.obs_shape}
+  proj_dim: 128
+        
+proto:
+  _target_: proto.Proto
+  proj_dim: ${encoder.proj_dim}
+  action_shape: ${agent.action_shape} #额外添加的动作空间维数
+  pred_dim: 512
+  T: 0.1
+  num_protos: 512
+  num_iters: 3
+  topk: 3
+  queue_size: 2048
+
+
+# hydra configuration
+experiment: hopper_hop
+
+hydra:
+  job:
+    name: hopper_hop
+  run:
+    dir: ./exp_local/${now:%Y.%m.%d}/${now:%H%M%S}_${hydra.job.override_dirname}
+  sweep:
+    dir: ./exp/${now:%Y.%m.%d}/${now:%H%M%S}_${experiment}
+    subdir: ${hydra.job.num}

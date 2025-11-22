@@ -1,0 +1,26 @@
+name: proto
+channels:
+  - pytorch
+  - defaults
+dependencies:
+  - python=3.7
+  - pytorch=1.7.1
+  - cudatoolkit=11.0
+  - absl-py
+  - pyparsing
+  - jupyterlab
+  - scikit-image
+  - pip:
+    - termcolor
+    - tb-nightly
+    - imageio
+    - imageio-ffmpeg
+    - pandas
+    - ipdb
+    - tqdm
+    - torchvision
+    - yapf
+    - mujoco_py
+    - sklearn
+    - matplotlib
+    - kornia
